@@ -23,7 +23,7 @@ export const MfaSessionGuard: React.FC<Props> = ({
   session,
   signOut,
   onVerified,
-  requireMfa = false,
+  requireMfa = true,
   children,
 }) => {
   const [stage, setStage] = useState<Stage>("checking");
@@ -74,8 +74,7 @@ export const MfaSessionGuard: React.FC<Props> = ({
       }
 
       if (verified.length === 0) {
-        // Admins must enroll a new MFA factor before receiving any admin UI,
-        // including after an authorized lost-device recovery.
+        // Every employee must enroll a verified factor before accessing the UI.
         setStage(requireMfa ? "enroll" : "ready");
         return;
       }
@@ -188,7 +187,7 @@ export const MfaSessionGuard: React.FC<Props> = ({
     return (
       <div className="flex min-h-screen items-center justify-center bg-slate-950 px-4 py-12">
         <div className="max-w-lg text-center text-sm text-white">
-          Akun administrator wajib mendaftarkan MFA baru sebelum mengakses Dashboard Marketing.
+          Seluruh pengguna wajib mengaktifkan 2FA sebelum mengakses Dashboard Marketing.
         </div>
         <MfaSecurityDialog
           open={true}
@@ -207,7 +206,7 @@ export const MfaSessionGuard: React.FC<Props> = ({
               setError(
                 err instanceof Error
                   ? err.message
-                  : "Sesi administrator belum berhasil dimuat. Silakan coba kembali."
+                  : "Sesi dashboard belum berhasil dimuat. Silakan coba kembali."
               );
               setStage("error");
             } finally {
@@ -237,7 +236,7 @@ export const MfaSessionGuard: React.FC<Props> = ({
         ) : stage === "challenge" ? (
           <>
             <p className="text-sm text-slate-600">
-              Masukkan kode 6 digit dari aplikasi authenticator. Sistem akan
+              Buka Google Authenticator dan masukkan kode 6 digit untuk akun DBM Anda. Sistem akan
               memverifikasi dan masuk otomatis setelah digit keenam.
             </p>
             <label htmlFor="mfa-code" className="block text-sm font-semibold">
